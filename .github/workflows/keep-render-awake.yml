@@ -19,10 +19,13 @@ jobs:
           set -euo pipefail
           URL="https://nexus-intelligence-b.onrender.com"
           echo "Pinging $URL at $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
-          curl --fail --silent --show-error --location \
+          http_code=$(curl --silent --show-error --location \
+            --output /dev/null \
+            --write-out "%{http_code}" \
             --max-time 90 \
             --retry 2 \
             --retry-delay 10 \
             --user-agent "github-actions-render-keepalive/1.0" \
-            "$URL" >/dev/null
-          echo "OK"
+            "$URL")
+          echo "HTTP $http_code"
+          echo "OK - request reached Render"
