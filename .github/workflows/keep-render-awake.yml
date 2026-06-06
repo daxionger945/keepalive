@@ -1,0 +1,28 @@
+name: Keep Render Awake
+
+on:
+  schedule:
+    # GitHub Actions cron uses UTC. Every 10 minutes.
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping Render service
+        run: |
+          set -euo pipefail
+          URL="https://nexus-intelligence-b.onrender.com"
+          echo "Pinging $URL at $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          curl --fail --silent --show-error --location \
+            --max-time 90 \
+            --retry 2 \
+            --retry-delay 10 \
+            --user-agent "github-actions-render-keepalive/1.0" \
+            "$URL" >/dev/null
+          echo "OK"
